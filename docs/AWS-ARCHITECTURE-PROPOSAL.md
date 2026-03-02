@@ -2,7 +2,7 @@
 
 ## Visión general
 
-Propuesta simple para un backend de aseguradora. No requiere alta disponibilidad crítica (ya que no es banca ni e-commerce), pero sí estabilidad, seguridad básica y capacidad de escalar si crece la demanda.
+Propuesta simple y funcional para desplegar el backend de la aseguradora en AWS. La prioridad es estabilidad y seguridad básica sin sobreingeniería — no es un sistema transaccional crítico, por lo que no se justifica una arquitectura de alta disponibilidad compleja.
 
 ---
 
@@ -21,71 +21,67 @@ Application Load Balancer (ALB)
     │
     ▼
 Elastic Beanstalk
-│   - Spring Boot (JAR)
-│   - 1 instancia t3.small en prod
-│   - Auto-scaling opcional (CPU > 70%)
+│   - Despliega el JAR de Spring Boot directamente
+│   - Auto-scaling opcional por CPU
     │
     ├──────────────────────────┐
     ▼                          ▼
 Amazon RDS PostgreSQL     Secrets Manager
-│   - Single-AZ prod      │   - Credenciales DB
-│   - t3.micro / t3.small │   - Variables sensibles
-│   - Backup automático
+    - Single-AZ               - Credenciales DB
+    - Backups automáticos      - Variables sensibles
     │
     ▼
 CloudWatch
     - Logs de aplicación
-    - Alarma en errores 5xx
-    - Alarma en CPU alta
+    - Alarmas en errores 5xx y CPU alta
 ```
 
 ---
 
-## Componentes
+## Componentes y justificación
 
-| Componente | Para qué sirve | Por qué este |
+| Componente | Propósito | Por qué este |
 |---|---|---|
-| **Route 53** | DNS del dominio | Simple, nativo AWS |
-| **ALB** | Recibe tráfico, HTTPS, health checks | Necesario aunque sea 1 instancia |
-| **Elastic Beanstalk** | Corre el JAR de Spring Boot | Sin gestión de servidores, CI/CD incluido |
-| **RDS PostgreSQL** | Base de datos principal | Managed, backups automáticos, fácil de escalar |
-| **Secrets Manager** | Credenciales seguras | Evita variables hardcodeadas |
-| **CloudWatch** | Logs y alertas básicas | sin costo adicional significativo y permite mantener una trazabilidad de la app |
+| **Route 53** | DNS del dominio | Nativo de AWS, integración directa con ALB |
+| **ALB** | Entrada de tráfico, HTTPS, health checks | Necesario incluso con una sola instancia para SSL y monitoreo |
+| **Elastic Beanstalk** | Ejecuta el JAR de Spring Boot | Sin gestión de servidores; sube el JAR y gestiona el ambiente automáticamente |
+| **RDS PostgreSQL** | Base de datos principal | Managed, backups automáticos, mismo motor que en desarrollo |
+| **Secrets Manager** | Credenciales seguras | Evita variables sensibles hardcodeadas o expuestas en propiedades |
+| **CloudWatch** | Logs y alertas básicas | Nativo, sin configuración adicional significativa |
 
 ---
 
 ## Por qué Elastic Beanstalk y no ECS/Fargate
 
-Para un backend sencillo sin microservicios, Beanstalk es suficiente y más simple:
+Para un único servicio Spring Boot, Beanstalk es la opción más directa:
 
-- Sube el JAR directamente, sin necesidad de Docker
-- Maneja el servidor, el auto-scaling y el balanceador automáticamente
-- Configuración mínima comparado con ECS
-- Fácil rollback de versiones
-- CI/CD con CodePipeline sin complejidad extra
+- Sube el JAR sin necesidad de construir imágenes Docker
+- Gestiona el servidor, el auto-scaling y el ALB automáticamente
+- CI/CD integrado con CodePipeline sin complejidad adicional
+- Rollback de versiones con un clic
 
-ECS/Fargate tendría sentido si el proyecto crece a múltiples servicios o se requiere contenedores por política de la empresa.
+ECS/Fargate tendría sentido si el proyecto evoluciona a múltiples servicios independientes o se requiere contenedores por política del equipo.
 
 ---
 
 ## Base de datos
 
-- **Motor:** PostgreSQL (compatible con lo que ya tienes en local)
-- **Instancia prod:** `t3.small` Single-AZ (no Multi-AZ — no es transaccional crítico)
-- **Backups:** automáticos diarios, retención 7 días
-- **Migraciones:** Liquibase corre al iniciar la aplicación en Beanstalk
-- **Acceso:** solo desde la VPC, sin IP pública
+- **Motor:** PostgreSQL — mismo motor usado en desarrollo, sin fricción en el deploy
+- **Configuración:** Single-AZ — suficiente para una aseguradora sin transacciones críticas en tiempo real
+- **Backups:** automáticos diarios con retención de 7 días
+- **Migraciones:** Liquibase corre al iniciar la aplicación
+- **Acceso:** solo desde dentro de la VPC, sin IP pública expuesta
 
 ---
 
-## Seguridad (lo esencial)
+## Seguridad
 
 | Medida | Implementación |
 |---|---|
-| HTTPS | Certificado SSL gratis con ACM en el ALB |
+| HTTPS | Certificado SSL con ACM (gratis) en el ALB |
 | Red | RDS en subnet privada, sin acceso público |
-| Credenciales | Secrets Manager, no variables de entorno planas |
-| IAM | Rol mínimo para la instancia Beanstalk |
+| Credenciales | Secrets Manager en lugar de variables de entorno planas |
+| IAM | Rol mínimo necesario para la instancia de Beanstalk |
 
 ---
 
@@ -96,25 +92,16 @@ GitHub → CodePipeline → CodeBuild → Elastic Beanstalk
 ```
 
 1. Push a `main`
-2. CodeBuild corre `mvn clean package` y los tests
-3. Si pasan, despliega el nuevo JAR en Beanstalk automáticamente
-
----
-
-## Ambientes
-
-| Ambiente | Instancia App | Instancia DB | Multi-AZ |
-|---|---|---|---|
-| **Dev** | t3.micro | t3.micro | No |
-| **Prod** | t3.small | t3.small | No (opcional futuro) |
+2. CodeBuild ejecuta `mvn clean package` y los tests con JaCoCo
+3. Si pasan, despliega automáticamente el nuevo JAR en Beanstalk
 
 ---
 
 ## Cuándo escalar esta arquitectura
 
-Esta propuesta es suficiente hasta que ocurra alguno de estos eventos:
+Esta propuesta es adecuada para el estado actual del proyecto. Los siguientes pasos naturales serían:
 
-- Más de 10 requests/segundo sostenidos → agregar auto-scaling
-- Necesidad de zero-downtime en actualizaciones → Blue/Green deployment en Beanstalk
-- Reportes pesados que afectan la app → agregar RDS Read Replica
-- Múltiples servicios independientes → migrar a ECS Fargate
+- **Mayor tráfico sostenido** → activar auto-scaling en Beanstalk
+- **Reportes pesados** → agregar una RDS Read Replica para no afectar la app principal
+- **Zero-downtime en deploys** → configurar Blue/Green deployment en Beanstalk
+- **Crecimiento a múltiples servicios** → migrar a ECS Fargate con servicios independientes para clientes y pólizas

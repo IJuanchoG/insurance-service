@@ -25,6 +25,27 @@ mvn clean test jacoco:report
 
 La aplicación se inicia en `http://localhost:8080`. La ruta raíz devuelve: **Bienvenido a la Aseguradora**.
 
+## Arquitectura del proyecto
+
+El proyecto sigue una arquitectura **MVC (Model-View-Controller)** adaptada a una API REST, organizada en capas bien definidas:
+
+- **Controller**: recibe las solicitudes HTTP y delega al servicio correspondiente.
+- **Service**: contiene la lógica de negocio.
+- **Repository**: acceso a datos mediante Spring Data JPA.
+- **Model**: entidades JPA que representan el dominio.
+- **DTO**: objetos de transferencia de datos separados de las entidades, con el fin de controlar exactamente qué información se expone en las solicitudes y respuestas, evitando exposición innecesaria de datos internos.
+- **Mapper**: conversión entre entidades y DTOs mediante MapStruct.
+
+### Escalabilidad y evolución
+
+La estructura está pensada para crecer. Algunas mejoras naturales a futuro:
+
+- **Microservicios**: la separación entre gestión de clientes y gestión de pólizas es un corte natural para dividir en servicios independientes si la carga o los equipos crecen. Al ser un ejercicio acotado, se optó por mantenerlo como un monolito bien organizado sin agregar complejidad innecesaria.
+- **Nuevos tipos de póliza**: la jerarquía de entidades con herencia (`JOINED`) permite agregar nuevos tipos sin modificar la estructura base.
+- **Autenticación**: la capa de controllers está lista para agregar Spring Security con JWT sin cambios estructurales.
+
+---
+
 ## API REST
 
 ### Swagger / OpenAPI
@@ -61,6 +82,8 @@ Documentación interactiva disponible en:
 | GET | `/polizas/{id}/beneficiarios` | Listar beneficiarios de la póliza |
 | GET | `/polizas/cliente/{id}` | Listar pólizas por cliente |
 
+---
+
 ## Reglas de negocio
 
 - **Vida**: 1 póliza por cliente; máximo 2 beneficiarios
@@ -70,14 +93,18 @@ Documentación interactiva disponible en:
   - Cliente + padres (cargo adicional por padre)
   - Cliente + cónyuge + hijos (cargo adicional por dependiente)
 
-### Beneficiarios: diferencias entre Póliza Vida y Póliza Salud
+### ¿Por qué tanto Póliza Vida como Póliza Salud tienen beneficiarios?
 
-Tanto **PolizaVida** como **PolizaSalud** tienen beneficiarios, pero con un rol distinto:
+Aunque ambas manejan beneficiarios, cumplen roles distintos dentro del dominio:
 
-| Tipo | Relación con el cliente | Propósito |
-|------|-------------------------|-----------|
-| **PolizaSalud** | Familiares del cliente (padres, cónyuge, hijos) | Personas cubiertas por la póliza de salud junto al cliente. Son familiares que reciben atención médica en la misma póliza. |
-| **PolizaVida** | Designados por el cliente | Personas que reciben la indemnización si se cumple la póliza (fallecimiento del asegurado). Son los destinatarios del beneficio económico. |
+| Tipo | Quiénes son | Para qué |
+|------|-------------|----------|
+| **PolizaVida** | Personas designadas libremente por el cliente | Reciben la indemnización económica en caso de fallecimiento del asegurado. No necesariamente son familiares. |
+| **PolizaSalud** | Familiares directos del cliente (padres, cónyuge, hijos) | Personas cubiertas médicamente bajo la misma póliza. Su parentesco determina la tarifa adicional. |
+
+Esta distinción justifica que `Beneficiario` tenga un campo `parentesco` opcional: obligatorio en Salud (define la cobertura y el costo), opcional en Vida (solo identifica al receptor del beneficio).
+
+---
 
 ## Stack técnico
 
@@ -86,7 +113,7 @@ Tanto **PolizaVida** como **PolizaSalud** tienen beneficiarios, pero con un rol 
 | Java 21 | Lenguaje |
 | Spring Boot 3.5.11 | Framework web / JPA |
 | H2 (memoria) | Base de datos (desarrollo) |
-| Liquibase | Versionado de esquema DB (ver [Liquibase Context](#liquibase-context) abajo) |
+| Liquibase | Versionado de esquema DB |
 | springdoc-openapi | Documentación Swagger |
 | MapStruct | Mapeo DTO ↔ entidad |
 | JaCoCo | Cobertura de tests (mín. 80%) |
@@ -114,7 +141,7 @@ Los tests incluyen cobertura con JaCoCo (80% mínimo). El reporte se genera en `
 
 ## Postman
 
-Colección con todos los endpoints en `postman/Insurance-Service.postman_collection.json`. Importar en Postman y se encuentra con las variables `baseUrl`: `http://localhost:8080`, `clienteId`:1 y `polizaId`:1.
+Colección con todos los endpoints en `postman/Insurance-Service.postman_collection.json`. Importar en Postman con las variables `baseUrl`: `http://localhost:8080`, `clienteId`: 1 y `polizaId`: 1.
 
 ## Liquibase Context
 
@@ -132,7 +159,7 @@ include:
     context: dev,test,prod
 ```
 
-En `application.properties`: `spring.liquibase.contexts=dev` Define el perfil para ejecutar los scripts.
+En `application.properties`: `spring.liquibase.contexts=dev`
 
 ---
 
@@ -151,11 +178,11 @@ WHERE c.country = 'México';
 
 **Estrategias recomendadas:**
 
-| Estrategia | Descripción |Por qué? |
+| Estrategia | Descripción | Por qué |
 |------------|-------------|---------|
-| **1. Índices** | Crear índice en `customers.country`: `CREATE INDEX idx_customers_country ON customers(country);`. | Filtra según el country y reduce la consulta |
-| **2. Índice compuesto** | `CREATE INDEX idx_orders_customer_date ON orders(customer_id, order_date);` | Reduce más la consulta buscando directamente por cliente ahorrando recursos en el JOIN y el ORDER BY|
-| **3. Vista materializada** | Crear vista materializada `orders` filtradas por clientes de México, actualizada periódicamente o por trigger. |Precalcula y guarda la información para evitar vover a hacer consultas |
+| **1. Índice simple** | `CREATE INDEX idx_customers_country ON customers(country);` | Evita el escaneo completo de 500K clientes al filtrar por país |
+| **2. Índice compuesto** | `CREATE INDEX idx_orders_customer_date ON orders(customer_id, order_date);` | Optimiza el JOIN y el ordenamiento por fecha en una sola estructura |
+| **3. Vista materializada** | Vista pre-calculada con los `orders` de clientes de México | Elimina la necesidad de re-ejecutar el JOIN y filtro en cada consulta; ideal para reportes frecuentes |
 
 ---
 
@@ -166,21 +193,24 @@ WHERE c.country = 'México';
 **Solución: Cherry-pick**
 
 ```bash
-# 1. Traer solo ese commit
+# 1. Identificar el hash del commit en main
+git log main --oneline -5
+
+# 2. Aplicar solo ese commit en la rama actual
 git cherry-pick <hash-del-commit>
 ```
 
-**Por qué Cherry-pick:** Permite aplicar uno o varios commits concretos sin fusionar toda la rama. Es ideal para aplicar correciones urgentes en donde no se requiera sincronizar toda la rama.
+**Por qué Cherry-pick:** Permite aplicar uno o varios commits concretos sin fusionar toda la rama. Ideal para correcciones urgentes que no requieren sincronizar todo el historial.
 
 ---
 
 ## Arquitectura Cloud (AWS)
 
-Se incluye una propuesta de arquitectura en AWS en:
+Propuesta de arquitectura en AWS disponible en:
 
 - [docs/AWS-ARCHITECTURE-PROPOSAL.md](docs/AWS-ARCHITECTURE-PROPOSAL.md)
 
-Incluye diagrama, componentes (ECS Fargate, RDS, ALB, etc.), seguridad y CI/CD.
+Incluye diagrama, justificación de componentes, seguridad y CI/CD.
 
 ## Capturas de tests
 
@@ -189,3 +219,4 @@ Incluye diagrama, componentes (ECS Fargate, RDS, ALB, etc.), seguridad y CI/CD.
 
 ### Póliza
 ![Pruebas Totales](resources/Poliza_Test.png)
+git
