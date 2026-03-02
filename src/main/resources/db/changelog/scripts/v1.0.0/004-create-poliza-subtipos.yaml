@@ -1,0 +1,72 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004
+      author: davi
+      changes:
+        # Tabla hija — PolizaVida
+        - createTable:
+            tableName: poliza_vida
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: suma_asegurada
+                  type: DECIMAL(15,2)
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: poliza_vida
+            baseColumnNames: id
+            referencedTableName: poliza
+            referencedColumnNames: id
+            constraintName: fk_poliza_vida_poliza
+
+        # Tabla hija — PolizaVehiculo
+        - createTable:
+            tableName: poliza_vehiculo
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: placa
+                  type: VARCHAR(20)
+              - column:
+                  name: modelo
+                  type: VARCHAR(100)
+              - column:
+                  name: valor_vehiculo
+                  type: DECIMAL(15,2)
+
+        - addForeignKeyConstraint:
+            baseTableName: poliza_vehiculo
+            baseColumnNames: id
+            referencedTableName: poliza
+            referencedColumnNames: id
+            constraintName: fk_poliza_vehiculo_poliza
+
+        # Tabla hija — PolizaSalud
+        - createTable:
+            tableName: poliza_salud
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: tipo_cobertura
+                  type: VARCHAR(20)
+
+        - addForeignKeyConstraint:
+            baseTableName: poliza_salud
+            baseColumnNames: id
+            referencedTableName: poliza
+            referencedColumnNames: id
+            constraintName: fk_poliza_salud_poliza

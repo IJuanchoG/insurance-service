@@ -1,4 +1,4 @@
-package com.davi.insurance.insurance_service.model.entity;
+package com.davi.insurance.insurance_service.model.entity.cliente;
 
 import jakarta.persistence.*;
 import com.davi.insurance.insurance_service.model.enums.TipoDocumento;
@@ -23,7 +23,7 @@ public class Cliente {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "El tipo de documento es obligatorio")
+    @NotNull(message = "El tipo de documento es obligatorio")
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_documento", nullable = false, length = 20)
     private TipoDocumento tipoDocumento;

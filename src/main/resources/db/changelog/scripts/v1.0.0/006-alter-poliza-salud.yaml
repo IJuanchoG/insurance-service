@@ -1,0 +1,15 @@
+# 006-alter-poliza-salud.yaml
+databaseChangeLog:
+  - changeSet:
+      id: 006
+      author: davi
+      changes:
+        - addColumn:
+            tableName: poliza_salud
+            columns:
+              - column:
+                  name: cantidad_padres
+                  type: INT
+              - column:
+                  name: cantidad_dependientes
+                  type: INT

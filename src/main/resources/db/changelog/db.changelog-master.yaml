@@ -3,4 +3,12 @@ databaseChangeLog:
       file: db/changelog/scripts/v1.0.0/001-create-cliente.yaml
   - include:
       file: db/changelog/scripts/v1.0.0/002-unique-constraints.yaml
+  - include:
+      file: db/changelog/scripts/v1.0.0/003-create-poliza.yaml
+  - include:
+      file: db/changelog/scripts/v1.0.0/004-create-poliza-subtipos.yaml
+  - include:
+      file: db/changelog/scripts/v1.0.0/005-create-beneficiario.yaml
+  - include:
+      file: db/changelog/scripts/v1.0.0/006-alter-poliza-salud.yaml
 

@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.davi.insurance.insurance_service.dto.ClienteRequestDTO;
-import com.davi.insurance.insurance_service.dto.ClienteResponseDTO;
+import com.davi.insurance.insurance_service.dto.cliente.request.ClienteRequestDTO;
+import com.davi.insurance.insurance_service.dto.cliente.response.ClienteResponseDTO;
 import com.davi.insurance.insurance_service.service.ClienteService;
 
 import io.swagger.v3.oas.annotations.parameters.RequestBody;

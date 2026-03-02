@@ -12,11 +12,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import static org.mockito.Mockito.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.davi.insurance.insurance_service.dto.ClienteRequestDTO;
-import com.davi.insurance.insurance_service.dto.ClienteResponseDTO;
+import com.davi.insurance.insurance_service.dto.cliente.request.ClienteRequestDTO;
+import com.davi.insurance.insurance_service.dto.cliente.response.ClienteResponseDTO;
 import com.davi.insurance.insurance_service.exception.BusinessException;
 import com.davi.insurance.insurance_service.exception.ResourceNotFoundException;
-import com.davi.insurance.insurance_service.model.entity.Cliente;
+import com.davi.insurance.insurance_service.model.entity.cliente.Cliente;
 import com.davi.insurance.insurance_service.model.enums.TipoDocumento;
 import com.davi.insurance.insurance_service.repository.ClienteRepository;
 import com.davi.insurance.insurance_service.service.impl.ClienteServiceImpl;

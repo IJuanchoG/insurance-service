@@ -1,8 +1,9 @@
-package com.davi.insurance.insurance_service.dto;
+package com.davi.insurance.insurance_service.dto.cliente.response;
 import com.davi.insurance.insurance_service.model.enums.TipoDocumento;
 import java.time.LocalDate;
 
-public record ClienteRequestDTO(
+public record ClienteResponseDTO(
+        Long id,
         TipoDocumento tipoDocumento,
         String numeroDocumento,
         String nombres,

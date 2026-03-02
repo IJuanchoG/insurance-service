@@ -2,8 +2,8 @@ package com.davi.insurance.insurance_service.service;
 
 import java.util.List;
 
-import com.davi.insurance.insurance_service.dto.ClienteRequestDTO;
-import com.davi.insurance.insurance_service.dto.ClienteResponseDTO;
+import com.davi.insurance.insurance_service.dto.cliente.request.ClienteRequestDTO;
+import com.davi.insurance.insurance_service.dto.cliente.response.ClienteResponseDTO;
 
 public interface ClienteService {
 

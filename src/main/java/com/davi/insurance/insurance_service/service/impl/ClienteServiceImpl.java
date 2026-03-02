@@ -4,12 +4,12 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.davi.insurance.insurance_service.dto.ClienteRequestDTO;
-import com.davi.insurance.insurance_service.dto.ClienteResponseDTO;
+import com.davi.insurance.insurance_service.dto.cliente.request.ClienteRequestDTO;
+import com.davi.insurance.insurance_service.dto.cliente.response.ClienteResponseDTO;
 import com.davi.insurance.insurance_service.exception.BusinessException;
 import com.davi.insurance.insurance_service.exception.ResourceNotFoundException;
 import com.davi.insurance.insurance_service.mapper.ClienteMapper;
-import com.davi.insurance.insurance_service.model.entity.Cliente;
+import com.davi.insurance.insurance_service.model.entity.cliente.Cliente;
 import com.davi.insurance.insurance_service.repository.ClienteRepository;
 import com.davi.insurance.insurance_service.service.ClienteService;
 

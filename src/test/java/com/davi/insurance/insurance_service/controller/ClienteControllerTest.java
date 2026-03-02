@@ -15,8 +15,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.davi.insurance.insurance_service.dto.ClienteRequestDTO;
-import com.davi.insurance.insurance_service.dto.ClienteResponseDTO;
+import com.davi.insurance.insurance_service.dto.cliente.request.ClienteRequestDTO;
+import com.davi.insurance.insurance_service.dto.cliente.response.ClienteResponseDTO;
 import com.davi.insurance.insurance_service.model.enums.TipoDocumento;
 import com.davi.insurance.insurance_service.service.ClienteService;
 import com.fasterxml.jackson.databind.ObjectMapper;

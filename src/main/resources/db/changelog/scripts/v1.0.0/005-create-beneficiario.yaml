@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005
+      author: davi
+      changes:
+        - createTable:
+            tableName: beneficiario
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: nombres
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: apellidos
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tipo_documento
+                  type: VARCHAR(20)
+              - column:
+                  name: numero_documento
+                  type: VARCHAR(50)
+              - column:
+                  name: parentesco
+                  type: VARCHAR(20)
+              - column:
+                  name: poliza_vida_id
+                  type: BIGINT
+              - column:
+                  name: poliza_salud_id
+                  type: BIGINT
+
+        - addForeignKeyConstraint:
+            baseTableName: beneficiario
+            baseColumnNames: poliza_vida_id
+            referencedTableName: poliza_vida
+            referencedColumnNames: id
+            constraintName: fk_beneficiario_poliza_vida
+
+        - addForeignKeyConstraint:
+            baseTableName: beneficiario
+            baseColumnNames: poliza_salud_id
+            referencedTableName: poliza_salud
+            referencedColumnNames: id
+            constraintName: fk_beneficiario_poliza_salud
