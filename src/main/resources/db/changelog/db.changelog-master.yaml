@@ -1,0 +1,6 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/scripts/v1.0.0/001-create-cliente.yaml
+  - include:
+      file: db/changelog/scripts/v1.0.0/002-unique-constraints.yaml
+

@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002
+      author: davi
+      changes:
+        - addUniqueConstraint:
+            tableName: cliente
+            columnNames: tipo_documento, numero_documento
+            constraintName: uk_cliente_documentomvn cle
