@@ -219,4 +219,22 @@ Incluye diagrama, justificación de componentes, seguridad y CI/CD.
 
 ### Póliza
 ![Pruebas Totales](resources/Poliza_Test.png)
-git
+
+---
+
+## Repositorio de Git
+
+### Built With
+
+* [IntelliJ](https://www.jetbrains.com/es-es/idea/) - The develop enviroment
+* [Maven](https://maven.apache.org/) - Dependency Management
+* [JUnit](https://junit.org/junit5/) - Used to generate Unitary Test
+
+
+### Autor
+
+* **Juan Carlos García** - *Initial work* - [IJuanchoG](https://github.com/IJuanchoG)
+Juan Carlos García Garzón
+
+### Link del Repositorio
+* GitHub [Insurance-service](https://github.com/IJuanchoG/insurance-service)
