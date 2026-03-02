@@ -6,4 +6,4 @@ databaseChangeLog:
         - addUniqueConstraint:
             tableName: cliente
             columnNames: tipo_documento, numero_documento
-            constraintName: uk_cliente_documentomvn cle
+            constraintName: uk_cliente_documento

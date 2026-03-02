@@ -9,6 +9,8 @@ public interface ClienteService {
 
     ClienteResponseDTO create(ClienteRequestDTO request);
 
+    ClienteResponseDTO update(Long id, ClienteRequestDTO request);
+
     ClienteResponseDTO getById(Long id);
 
     List<ClienteResponseDTO> getAll();

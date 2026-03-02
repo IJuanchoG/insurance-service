@@ -17,15 +17,22 @@ import com.davi.insurance.insurance_service.model.entity.cliente.Cliente;
 import com.davi.insurance.insurance_service.model.entity.poliza.*;
 import com.davi.insurance.insurance_service.model.entity.beneficiario.Beneficiario;
 import com.davi.insurance.insurance_service.model.enums.EstadoPoliza;
-import com.davi.insurance.insurance_service.model.enums.TipoCoberturaSalud;
 import com.davi.insurance.insurance_service.repository.BeneficiarioRepository;
 import com.davi.insurance.insurance_service.repository.ClienteRepository;
 import com.davi.insurance.insurance_service.repository.PolizaRepository;
 import com.davi.insurance.insurance_service.service.PolizaService;
 
 /**
- * Implementación del servicio de gestión de pólizas.
- * Maneja la lógica de negocio para Vida, Vehículo y Salud.
+ * Service implementation for {@code Poliza} (policy) operations.
+ * <p>
+ * Responsibilities:
+ * </p>
+ * <ul>
+ *   <li>Create specific policies for Life, Vehicle and Health.</li>
+ *   <li>Enforce business rules for beneficiaries and policies per client.</li>
+ *   <li>Translate persistence entities to/from DTOs via {@link PolizaMapper}.</li>
+ *   <li>Provide consistent domain exceptions for API error handling.</li>
+ * </ul>
  */
 @Service
 @RequiredArgsConstructor
@@ -37,41 +44,38 @@ public class PolizaServiceImpl implements PolizaService {
     private final ClienteRepository clienteRepository;
     private final PolizaMapper mapper;
 
-    // ========================= VIDA =========================
+    // ========================= LIFE =========================
 
     /**
-     * Crea una póliza de vida para un cliente.
-     * Reglas:
-     * - Solo puede existir 1 póliza de vida por cliente.
-     * - Máximo 2 beneficiarios.
+     * Creates a life insurance policy for a client.
+     * Rules:
+     * <ul>
+     *   <li>Only one life policy is allowed per client.</li>
+     *   <li>Maximum of two beneficiaries.</li>
+     * </ul>
      *
-     * @param request datos de la póliza de vida
-     * @return respuesta con la póliza creada
-     * @throws BusinessException si el cliente ya tiene póliza de vida o supera el
-     *                           límite de beneficiarios
+     * @param request life policy data
+     * @return created life policy
+     * @throws BusinessException if the client already has a life policy or exceeds the beneficiary limit
      */
     @Override
     public PolizaVidaResponse crearPolizaVida(PolizaVidaRequest request) {
 
-        // Regla: solo 1 póliza de vida por cliente
         if (polizaRepository.existsPolizaVidaByClienteId(request.clienteId())) {
             throw new BusinessException("El cliente ya tiene una póliza de vida activa");
         }
 
-        // Regla: máximo 2 beneficiarios
         if (request.beneficiarios().size() > 2) {
             throw new BusinessException("Máximo 2 beneficiarios permitidos en póliza de vida");
         }
 
         Cliente cliente = buscarCliente(request.clienteId());
 
-        // Usar mapper para construir la entidad
         PolizaVida poliza = mapper.toEntity(request);
         poliza.setCliente(cliente);
         poliza.setEstado(EstadoPoliza.ACTIVA);
         poliza.setPrima(calcularPrimaVida(request.sumaAsegurada()));
 
-        // Mapear y asociar beneficiarios
         List<Beneficiario> beneficiarios = request.beneficiarios().stream()
                 .map(b -> {
                     Beneficiario ben = new Beneficiario();
@@ -89,14 +93,14 @@ public class PolizaServiceImpl implements PolizaService {
         return mapper.toVidaResponse(polizaRepository.save(poliza));
     }
 
-    // ========================= VEHICULO =========================
+    // ========================= VEHICLE =========================
 
     /**
-     * Crea una póliza de vehículo para un cliente.
-     * Un cliente puede tener múltiples pólizas de vehículo.
+     * Creates a vehicle policy for a client.
+     * A client can have multiple vehicle policies (one per insured vehicle).
      *
-     * @param request datos de la póliza de vehículo
-     * @return respuesta con la póliza creada
+     * @param request vehicle policy data
+     * @return created vehicle policy
      */
     @Override
     public PolizaVehiculoResponse crearPolizaVehiculo(PolizaVehiculoRequest request) {
@@ -111,14 +115,14 @@ public class PolizaServiceImpl implements PolizaService {
         return mapper.toVehiculoResponse(polizaRepository.save(poliza));
     }
 
-    // ========================= SALUD =========================
+    // ========================= HEALTH =========================
 
     /**
-     * Crea una póliza de salud para un cliente.
-     * La prima varía según el tipo de cobertura.
+     * Creates a health policy for a client.
+     * The premium varies according to the selected coverage type.
      *
-     * @param request datos de la póliza de salud
-     * @return respuesta con la póliza creada
+     * @param request health policy data
+     * @return created health policy
      */
     @Override
     public PolizaSaludResponse crearPolizaSalud(PolizaSaludRequest request) {
@@ -151,14 +155,14 @@ public class PolizaServiceImpl implements PolizaService {
         return mapper.toSaludResponse(polizaRepository.save(poliza));
     }
 
-    // ========================= CONSULTAS =========================
+    // ========================= QUERIES =========================
 
     /**
-     * Obtiene el detalle de una póliza por su ID.
+     * Retrieves policy details by id.
      *
-     * @param id identificador de la póliza
-     * @return respuesta con el detalle de la póliza
-     * @throws ResourceNotFoundException si no existe la póliza
+     * @param id policy identifier
+     * @return policy detail
+     * @throws ResourceNotFoundException if the policy does not exist
      */
     @Override
     @Transactional(readOnly = true)
@@ -170,16 +174,16 @@ public class PolizaServiceImpl implements PolizaService {
     }
 
     /**
-     * Lista todas las pólizas de un cliente.
+     * Lists all policies for a client.
      *
-     * @param clienteId identificador del cliente
-     * @return lista de pólizas del cliente
-     * @throws ResourceNotFoundException si el cliente no existe
+     * @param clienteId client identifier
+     * @return list of client policies
+     * @throws ResourceNotFoundException if the client does not exist
      */
     @Override
     @Transactional(readOnly = true)
     public List<PolizaResponse> listarPorCliente(Long clienteId) {
-        buscarCliente(clienteId); // valida que el cliente exista
+        buscarCliente(clienteId); // validate that the client exists
 
         return polizaRepository.findByClienteId(clienteId)
                 .stream()
@@ -188,12 +192,19 @@ public class PolizaServiceImpl implements PolizaService {
     }
 
     /**
-     * Lista los beneficiarios de una póliza de vida.
+     * Lists beneficiaries of a policy.
+     * <p>
+     * Supported types:
+     * </p>
+     * <ul>
+     *   <li>{@link PolizaVida}: payout beneficiaries.</li>
+     *   <li>{@link PolizaSalud}: covered relatives.</li>
+     * </ul>
      *
-     * @param polizaId identificador de la póliza de vida
-     * @return lista de beneficiarios
-     * @throws ResourceNotFoundException si la póliza no existe
-     * @throws BusinessException         si la póliza no es de tipo vida
+     * @param polizaId policy identifier
+     * @return beneficiary list
+     * @throws ResourceNotFoundException if the policy does not exist
+     * @throws BusinessException         if the policy type does not have beneficiaries
      */
     @Override
     @Transactional(readOnly = true)
@@ -211,10 +222,10 @@ public class PolizaServiceImpl implements PolizaService {
         };
     }
 
-    // ========================= HELPERS PRIVADOS =========================
+    // ========================= PRIVATE HELPERS =========================
 
     /**
-     * Busca un cliente por ID o lanza excepción si no existe.
+     * Finds a client by id or throws if it does not exist.
      */
     private Cliente buscarCliente(Long id) {
         return clienteRepository.findById(id)
@@ -222,21 +233,21 @@ public class PolizaServiceImpl implements PolizaService {
     }
 
     /**
-     * Prima de vida = 2% de la suma asegurada.
+     * Life policy premium = 2% of the insured amount.
      */
     private BigDecimal calcularPrimaVida(BigDecimal sumaAsegurada) {
         return sumaAsegurada.multiply(BigDecimal.valueOf(0.02));
     }
 
     /**
-     * Prima de vehículo = 5% del valor del vehículo.
+     * Vehicle policy premium = 5% of vehicle value.
      */
     private BigDecimal calcularPrimaVehiculo(BigDecimal valorVehiculo) {
         return valorVehiculo.multiply(BigDecimal.valueOf(0.05));
     }
 
     /**
-     * Prima de salud según tipo de cobertura.
+     * Health policy premium based on coverage type.
      */
     private BigDecimal calcularPrimaSalud(PolizaSaludRequest request) {
         BigDecimal tarifaAdicional = BigDecimal.valueOf(30); // por cada familiar

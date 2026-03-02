@@ -1,0 +1,243 @@
+{
+	"info": {
+		"_postman_id": "insurance-service-collection",
+		"name": "Insurance Service API",
+		"description": "Colección de endpoints para el servicio de seguros (clientes y pólizas: vida, vehículo, salud)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "clienteId",
+			"value": "1"
+		},
+		{
+			"key": "polizaId",
+			"value": "1"
+		}
+	],
+	"item": [
+		{
+			"name": "Welcome",
+			"item": [
+				{
+					"name": "Bienvenida",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/",
+						"description": "Mensaje de bienvenida a la aseguradora"
+					}
+				}
+			]
+		},
+		{
+			"name": "Clientes",
+			"item": [
+				{
+					"name": "Crear cliente",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipoDocumento\": \"CC\",\n  \"numeroDocumento\": \"123456789\",\n  \"nombres\": \"Juan\",\n  \"apellidos\": \"Pérez García\",\n  \"email\": \"juan.perez@ejemplo.com\",\n  \"telefono\": \"3001234567\",\n  \"fechaNacimiento\": \"1990-05-15\"\n}"
+						},
+						"url": "{{baseUrl}}/clientes",
+						"description": "Registra un nuevo cliente. TipoDocumento: CC, CE, PASAPORTE"
+					}
+				},
+				{
+					"name": "Actualizar cliente",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipoDocumento\": \"CC\",\n  \"numeroDocumento\": \"123456789\",\n  \"nombres\": \"Juan Carlos\",\n  \"apellidos\": \"Pérez García\",\n  \"email\": \"juan.perez@ejemplo.com\",\n  \"telefono\": \"3001234568\",\n  \"fechaNacimiento\": \"1990-05-15\"\n}"
+						},
+						"url": "{{baseUrl}}/clientes/{{clienteId}}",
+						"description": "Actualiza los datos de un cliente existente"
+					}
+				},
+				{
+					"name": "Obtener cliente por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/clientes/{{clienteId}}",
+						"description": "Obtiene un cliente por su ID"
+					}
+				},
+				{
+					"name": "Listar todos los clientes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/clientes",
+						"description": "Lista todos los clientes registrados"
+					}
+				},
+				{
+					"name": "Eliminar cliente",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{baseUrl}}/clientes/{{clienteId}}",
+						"description": "Elimina un cliente por su ID"
+					}
+				}
+			]
+		},
+		{
+			"name": "Pólizas - Vida",
+			"item": [
+				{
+					"name": "Crear póliza de vida",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clienteId\": 1,\n  \"numeroPoliza\": \"POL-VIDA-001\",\n  \"fechaInicio\": \"2025-01-01\",\n  \"fechaFin\": \"2030-12-31\",\n  \"sumaAsegurada\": 100000000,\n  \"beneficiarios\": [\n    {\n      \"nombres\": \"María\",\n      \"apellidos\": \"García López\",\n      \"numeroDocumento\": \"987654321\",\n      \"parentesco\": \"CONYUGE\"\n    },\n    {\n      \"nombres\": \"Carlos\",\n      \"apellidos\": \"Pérez García\",\n      \"numeroDocumento\": \"456789123\",\n      \"parentesco\": \"HIJO\"\n    }\n  ]\n}"
+						},
+						"url": "{{baseUrl}}/polizas/vida",
+						"description": "Crea una póliza de vida. Máx. 1 por cliente, máx. 2 beneficiarios. Parentesco: PADRE, MADRE, CONYUGE, HIJO"
+					}
+				}
+			]
+		},
+		{
+			"name": "Pólizas - Vehículo",
+			"item": [
+				{
+					"name": "Crear póliza de vehículo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clienteId\": 1,\n  \"numeroPoliza\": \"POL-VEH-001\",\n  \"fechaInicio\": \"2025-01-01\",\n  \"fechaFin\": \"2026-12-31\",\n  \"placa\": \"ABC123\",\n  \"modelo\": \"Toyota Corolla 2024\",\n  \"valorVehiculo\": 85000000\n}"
+						},
+						"url": "{{baseUrl}}/polizas/vehiculo",
+						"description": "Crea una póliza para un vehículo. N vehículos por cliente"
+					}
+				}
+			]
+		},
+		{
+			"name": "Pólizas - Salud",
+			"item": [
+				{
+					"name": "Crear póliza salud - Solo cliente",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clienteId\": 1,\n  \"numeroPoliza\": \"POL-SALUD-001\",\n  \"fechaInicio\": \"2025-01-01\",\n  \"fechaFin\": \"2026-12-31\",\n  \"tipoCobertura\": \"SOLO_CLIENTE\",\n  \"cantidadPadres\": 0,\n  \"cantidadDependientes\": 0,\n  \"beneficiarios\": []\n}"
+						},
+						"url": "{{baseUrl}}/polizas/salud",
+						"description": "Solo el cliente cubierto"
+					}
+				},
+				{
+					"name": "Crear póliza salud - Con padres",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clienteId\": 1,\n  \"numeroPoliza\": \"POL-SALUD-002\",\n  \"fechaInicio\": \"2025-01-01\",\n  \"fechaFin\": \"2026-12-31\",\n  \"tipoCobertura\": \"CON_PADRES\",\n  \"cantidadPadres\": 2,\n  \"cantidadDependientes\": 0,\n  \"beneficiarios\": [\n    {\n      \"nombres\": \"Pedro\",\n      \"apellidos\": \"Pérez\",\n      \"numeroDocumento\": \"111\",\n      \"parentesco\": \"PADRE\"\n    },\n    {\n      \"nombres\": \"Rosa\",\n      \"apellidos\": \"García\",\n      \"numeroDocumento\": \"222\",\n      \"parentesco\": \"MADRE\"\n    }\n  ]\n}"
+						},
+						"url": "{{baseUrl}}/polizas/salud",
+						"description": "Cliente + padres con cargo adicional por padre"
+					}
+				},
+				{
+					"name": "Crear póliza salud - Con familia",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clienteId\": 1,\n  \"numeroPoliza\": \"POL-SALUD-003\",\n  \"fechaInicio\": \"2025-01-01\",\n  \"fechaFin\": \"2026-12-31\",\n  \"tipoCobertura\": \"CON_FAMILIA\",\n  \"cantidadPadres\": 0,\n  \"cantidadDependientes\": 3,\n  \"beneficiarios\": [\n    {\n      \"nombres\": \"María\",\n      \"apellidos\": \"López\",\n      \"numeroDocumento\": \"333\",\n      \"parentesco\": \"CONYUGE\"\n    },\n    {\n      \"nombres\": \"Ana\",\n      \"apellidos\": \"Pérez\",\n      \"numeroDocumento\": \"444\",\n      \"parentesco\": \"HIJO\"\n    }\n  ]\n}"
+						},
+						"url": "{{baseUrl}}/polizas/salud",
+						"description": "Cliente + cónyuge + hijos con cargo adicional por dependiente. TipoCobertura: SOLO_CLIENTE, CON_PADRES, CON_FAMILIA"
+					}
+				}
+			]
+		},
+		{
+			"name": "Pólizas - Consultas",
+			"item": [
+				{
+					"name": "Detalle de póliza",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/polizas/{{polizaId}}",
+						"description": "Obtiene el detalle de una póliza por ID"
+					}
+				},
+				{
+					"name": "Beneficiarios de póliza",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/polizas/{{polizaId}}/beneficiarios",
+						"description": "Lista beneficiarios de una póliza de vida o salud"
+					}
+				},
+				{
+					"name": "Pólizas por cliente",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/polizas/cliente/{{clienteId}}",
+						"description": "Lista todas las pólizas de un cliente"
+					}
+				}
+			]
+		}
+	]
+}

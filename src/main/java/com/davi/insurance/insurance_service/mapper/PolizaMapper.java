@@ -14,8 +14,30 @@ import com.davi.insurance.insurance_service.model.entity.beneficiario.Beneficiar
 import com.davi.insurance.insurance_service.model.enums.TipoPoliza;
 
 @Component
+/**
+ * Mapper responsible for translating between {@link Poliza} entities and their DTO representations.
+ * <p>
+ * This mapper handles the polymorphic hierarchy of policies (Vida, Vehículo, Salud) and maps
+ * beneficiaries where applicable:
+ * </p>
+ * <ul>
+ *   <li><b>PolizaSalud</b>: beneficiaries represent the covered family members (e.g. padres, cónyuge, hijos).</li>
+ *   <li><b>PolizaVida</b>: beneficiaries represent the people designated to receive the payout.</li>
+ * </ul>
+ * <p>
+ * Note: the {@code cliente} relationship is typically set in the service layer; request-to-entity methods
+ * here focus on policy-specific fields.
+ * </p>
+ */
 public class PolizaMapper {
 
+    /**
+     * Maps any {@link Poliza} subtype into the corresponding {@link PolizaResponse}.
+     *
+     * @param poliza the policy entity (Vida/Vehículo/Salud)
+     * @return a subtype-specific response DTO
+     * @throws IllegalStateException if the policy subtype is not supported
+     */
     public PolizaResponse toResponse(Poliza poliza) {
 
         return switch (poliza) {
@@ -56,6 +78,12 @@ public class PolizaMapper {
         };
     }
 
+    /**
+     * Builds a {@link PolizaVida} entity from the request DTO.
+     *
+     * @param request request payload
+     * @return policy entity with Vida-specific fields populated
+     */
     public PolizaVida toEntity(PolizaVidaRequest request) {
         PolizaVida poliza = new PolizaVida();
         poliza.setNumeroPoliza(request.numeroPoliza());
@@ -65,6 +93,12 @@ public class PolizaMapper {
         return poliza;
     }
 
+    /**
+     * Builds a {@link PolizaVehiculo} entity from the request DTO.
+     *
+     * @param request request payload
+     * @return policy entity with Vehículo-specific fields populated
+     */
     public PolizaVehiculo toEntity(PolizaVehiculoRequest request) {
         PolizaVehiculo poliza = new PolizaVehiculo();
         poliza.setNumeroPoliza(request.numeroPoliza());
@@ -76,6 +110,12 @@ public class PolizaMapper {
         return poliza;
     }
 
+    /**
+     * Builds a {@link PolizaSalud} entity from the request DTO.
+     *
+     * @param request request payload
+     * @return policy entity with Salud-specific fields populated
+     */
     public PolizaSalud toEntity(PolizaSaludRequest request) {
         PolizaSalud poliza = new PolizaSalud();
         poliza.setNumeroPoliza(request.numeroPoliza());
@@ -87,6 +127,12 @@ public class PolizaMapper {
         return poliza;
     }
 
+    /**
+     * Maps a {@link Beneficiario} entity into a response DTO.
+     *
+     * @param b beneficiary entity
+     * @return beneficiary response
+     */
     public BeneficiarioResponse toBeneficiarioResponse(Beneficiario b) {
         return new BeneficiarioResponse(
                 b.getId(),
@@ -95,6 +141,12 @@ public class PolizaMapper {
                 b.getNumeroDocumento(), b.getParentesco());
     }
 
+    /**
+     * Convenience mapper for Vida responses.
+     *
+     * @param poliza vida policy entity
+     * @return vida response including beneficiary list
+     */
     public PolizaVidaResponse toVidaResponse(PolizaVida poliza) {
         return new PolizaVidaResponse(
                 poliza.getId(),
@@ -108,6 +160,12 @@ public class PolizaMapper {
                         .toList());
     }
 
+    /**
+     * Convenience mapper for Vehículo responses.
+     *
+     * @param poliza vehicle policy entity
+     * @return vehicle response
+     */
     public PolizaVehiculoResponse toVehiculoResponse(PolizaVehiculo poliza) {
         return new PolizaVehiculoResponse(
                 poliza.getId(),
@@ -120,6 +178,12 @@ public class PolizaMapper {
                 poliza.getValorVehiculo());
     }
 
+    /**
+     * Convenience mapper for Salud responses.
+     *
+     * @param poliza health policy entity
+     * @return health response including beneficiary list
+     */
     public PolizaSaludResponse toSaludResponse(PolizaSalud poliza) {
         return new PolizaSaludResponse(
                 poliza.getId(),

@@ -1,14 +1,20 @@
 databaseChangeLog:
   - include:
       file: db/changelog/scripts/v1.0.0/001-create-cliente.yaml
+      context: dev,test,prod
   - include:
       file: db/changelog/scripts/v1.0.0/002-unique-constraints.yaml
+      context: dev,test,prod
   - include:
       file: db/changelog/scripts/v1.0.0/003-create-poliza.yaml
+      context: dev,test,prod
   - include:
       file: db/changelog/scripts/v1.0.0/004-create-poliza-subtipos.yaml
+      context: dev,test,prod
   - include:
       file: db/changelog/scripts/v1.0.0/005-create-beneficiario.yaml
+      context: dev,test,prod
   - include:
       file: db/changelog/scripts/v1.0.0/006-alter-poliza-salud.yaml
+      context: dev,test,prod
 
